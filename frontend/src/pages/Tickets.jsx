@@ -1,0 +1,11 @@
+import { useEffect, useState } from 'react'
+export default function Tickets(){
+  const [tickets,setTickets]=useState([])
+  const [techs,setTechs]=useState([])
+  const [status,setStatus]=useState('')
+  useEffect(()=>{fetchTickets(); fetchTechs()},[])
+  async function fetchTechs(){ const token = localStorage.getItem('token'); const res = await fetch(import.meta.env.VITE_API_URL + '/api/technicians',{headers:{Authorization:'Bearer '+token}}); if(res.ok) setTechs(await res.json()) }
+  async function fetchTickets(){ const token = localStorage.getItem('token'); let q=''; if(status) q='?status='+status; const res = await fetch(import.meta.env.VITE_API_URL + '/api/tickets'+q, {headers:{Authorization:'Bearer '+token}}); if(res.ok) setTickets(await res.json()) }
+  async function assign(id,tid){ const token = localStorage.getItem('token'); await fetch(import.meta.env.VITE_API_URL + '/api/tickets/'+id+'/assign',{method:'PUT',headers:{'Content-Type':'application/json', Authorization:'Bearer '+token},body:JSON.stringify({technician_id:tid})}); fetchTickets() }
+  return (<div className='p-6 max-w-5xl mx-auto'><h2 className='text-2xl font-bold mb-4'>Tickets</h2><div className='mb-4'><select value={status} onChange={e=>setStatus(e.target.value)} className='p-2 border'><option value=''>Todos</option><option value='open'>open</option><option value='in_progress'>in_progress</option><option value='closed'>closed</option></select><button onClick={fetchTickets} className='ml-2 p-2 border rounded'>Filtrar</button></div>{tickets.map(t=>(<div key={t.id} className='p-4 border rounded mb-2'><div className='font-bold'>{t.subject} <span className='text-sm'>#{t.id}</span></div><div className='text-sm'>Cliente: {t.client_name}</div><div className='mt-2'>{t.description}</div>{t.attachment_path && <div className='mt-2'><a target='_blank' href={import.meta.env.VITE_API_URL + '/api/attachments/' + t.attachment_path}>Ver adjunto</a></div>}<div className='mt-2'>Asignado: {t.technician_name || '—'}</div><div className='mt-2'><select onChange={e=>assign(t.id,e.target.value)} className='p-2 border'><option value=''>Asignar...</option>{techs.map(tt=>(<option key={tt.id} value={tt.id}>{tt.name}</option>))}</select></div></div>))}</div>)
+}

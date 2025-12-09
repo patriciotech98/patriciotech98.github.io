@@ -1,0 +1,3 @@
+import { useEffect, useState } from 'react'
+export default function Activity(){ const [logs,setLogs]=useState([]); useEffect(()=>{fetchLogs()},[]); async function fetchLogs(){ const token=localStorage.getItem('token'); const res=await fetch(import.meta.env.VITE_API_URL + '/api/activity',{headers:{Authorization:'Bearer '+token}}); if(res.ok) setLogs(await res.json()) }
+  return (<div className='p-6 max-w-5xl mx-auto'><h2 className='text-2xl font-bold mb-4'>Activity</h2>{logs.map(l=>(<div key={l.id} className='p-3 border rounded mb-2'><div className='text-sm font-bold'>{l.actor} • {l.action}</div><div className='text-xs text-gray-600'>{l.created_at}</div><div className='mt-1'>{l.details}</div></div>))}</div>)}

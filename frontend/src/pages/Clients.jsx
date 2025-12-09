@@ -1,0 +1,3 @@
+import { useEffect, useState } from 'react'
+export default function Clients(){ const [clients,setClients]=useState([]); useEffect(()=>{fetchClients()},[]); async function fetchClients(){ const token=localStorage.getItem('token'); const res=await fetch(import.meta.env.VITE_API_URL + '/api/clients',{headers:{Authorization:'Bearer '+token}}); if(res.ok) setClients(await res.json()) }
+  return (<div className='p-6 max-w-4xl mx-auto'><h2 className='text-2xl font-bold mb-4'>Clientes</h2>{clients.map(c=>(<div key={c.id} className='p-3 border rounded mb-2'><div className='font-bold'>{c.name}</div><div className='text-sm'>{c.email} • {c.phone}</div></div>))}</div>)}
